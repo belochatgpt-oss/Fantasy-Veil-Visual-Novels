@@ -177,7 +177,7 @@ func _show_page(page: String) -> void:
 	for key in _nav_buttons.keys():
 		var info: Dictionary = _nav_buttons[key]
 		var button: Button = info["button"]
-		var active := key == page
+		var active: bool = str(key) == page
 		button.add_theme_stylebox_override("normal", Design.style_box(Color("#26364b"), Color("#53617a"), 8, 10) if active else Design.style_box(Color("#111c2b"), Color("#111c2b"), 8, 10))
 		button.add_theme_color_override("font_color", Design.GOLD if active else Design.MUTED)
 
@@ -566,7 +566,7 @@ func _build_editor() -> void:
 	tool_row.add_theme_constant_override("separation", 6)
 	tools_panel.add_child(tool_row)
 	for tool_name in ["Stage", "Characters", "Backgrounds", "Dialogue", "Effects", "Audio", "Timeline", "Variables"]:
-		var captured_tool := tool_name
+		var captured_tool: String = str(tool_name)
 		_action_button(tool_row, tool_name, func() -> void:
 			_selected_tool = captured_tool
 			_show_page("editor")
