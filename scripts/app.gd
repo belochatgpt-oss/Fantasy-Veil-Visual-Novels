@@ -730,14 +730,14 @@ func _append_dialogue() -> void:
 		"text": line_text
 	})
 	_write_current_scene_field("dialogue", lines)
-	_save_active_project()
+	_save_or_mark_dirty()
 	_dialogue_text.text = ""
 	_dialogue_preview_label.text = _get_last_dialogue()
 
 
 func _set_background(background: String) -> void:
 	_write_current_scene_field("background", background)
-	_save_active_project()
+	_save_or_mark_dirty()
 	_show_page("editor")
 
 
@@ -749,7 +749,7 @@ func _add_character() -> void:
 	var scene_characters: Array = _current_scene().get("characters", [])
 	scene_characters.append(new_character)
 	_write_current_scene_field("characters", scene_characters)
-	_save_active_project()
+	_save_or_mark_dirty()
 	_selected_tool = "Characters"
 	_show_page("editor")
 
@@ -758,7 +758,7 @@ func _add_effect() -> void:
 	var effects: Array = _current_scene().get("effects", [])
 	effects.append({"name": "Soft light", "type": "lighting", "intensity": 0.35})
 	_write_current_scene_field("effects", effects)
-	_save_active_project()
+	_save_or_mark_dirty()
 	_show_page("editor")
 
 
@@ -766,7 +766,7 @@ func _add_audio_cue() -> void:
 	var cues: Array = _active_project.get("audio", [])
 	cues.append({"name": "New audio cue", "type": "music", "asset": ""})
 	_active_project["audio"] = cues
-	_save_active_project()
+	_save_or_mark_dirty()
 	_set_status("Audio cue saved to draft")
 
 
@@ -774,7 +774,7 @@ func _add_variable() -> void:
 	var variables: Array = _active_project.get("variables", [])
 	variables.append({"name": "story_flag_%02d" % (variables.size() + 1), "type": "boolean", "value": false})
 	_active_project["variables"] = variables
-	_save_active_project()
+	_save_or_mark_dirty()
 	_set_status("Story variable saved")
 
 
@@ -788,7 +788,7 @@ func _add_chapter() -> void:
 	_active_project["chapters"] = chapters
 	_active_chapter_index = chapters.size() - 1
 	_active_scene_index = 0
-	_save_active_project()
+	_save_or_mark_dirty()
 	_show_page("editor")
 
 
@@ -805,8 +805,15 @@ func _add_scene() -> void:
 	chapters[index] = chapter
 	_active_project["chapters"] = chapters
 	_active_scene_index = scenes.size() - 1
-	_save_active_project()
+	_save_or_mark_dirty()
 	_show_page("editor")
+
+
+func _save_or_mark_dirty() -> void:
+	if bool(_settings.get("autosave", true)):
+		_save_active_project()
+	else:
+		_set_status("●  UNSAVED CHANGES")
 
 
 func _save_active_project() -> void:
