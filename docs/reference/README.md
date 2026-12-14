@@ -1,12 +1,13 @@
 # UI reference images
 
-The five reference images supplied in the conversation define the target for the startup, menu, and dashboard visual language. They have not yet been committed as binary files in this folder. The uploaded source images remain available in the conversation, but the current repository editing connection has not transferred their image bytes successfully.
+The five original reference images supplied with the project define the startup, menu, and dashboard visual targets. Keep them as original, unmodified files in this folder; do not export, redraw, or replace them with approximations.
 
-Expected files:
-- 01-sky-palette-and-background.webp
-- 02-query-liquid-glass-dashboard.webp
-- 03-operations-dashboard.webp
-- 04-loading-screen.png
-- 05-game-menu.png
+Expected filenames:
 
-Do not replace or redraw these source references. Add the exact uploaded originals here when binary attachment transfer is available.
+- `01-sky-palette-and-background.jpg` — original sky artwork.
+- `02-operations-dashboard.jpg` — liquid-glass operations dashboard.
+- `03-query-liquid-glass-dashboard.jpg` — dark dashboard and card layout reference.
+- `04-loading-screen.png` — exact Loading screen reference.
+- `05-game-menu.png` — exact Game Menu reference.
+
+The references are visible in the current conversation, but the binary files are not yet present in the repository. Their upload is still required for repository-side visual comparison and packaging.
