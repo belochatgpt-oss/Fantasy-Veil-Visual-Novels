@@ -7,7 +7,7 @@ var _elapsed := 0.0
 func _ready() -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    stretch_mode = TextureRect.STRETCH_SCALE
+    stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
     texture = load(SKY_PATH) as Texture2D
     if texture == null:
         push_error("Required artwork is missing: " + SKY_PATH + ". Place the supplied 1920x1080 sky image at this exact path; no placeholder artwork is substituted.")
