@@ -4,7 +4,7 @@ const ResponsiveLayout=preload("res://scripts/ui/responsive_layout.gd")
 const Tokens=preload("res://scripts/ui/design_tokens.gd")
 var _dialog: Control
 func _ready() -> void:
-    var sky:=Control.new()
+    var sky:=TextureRect.new()
     sky.set_script(load("res://scripts/components/sky_background.gd"))
     add_child(sky)
     var frame:=Control.new()
