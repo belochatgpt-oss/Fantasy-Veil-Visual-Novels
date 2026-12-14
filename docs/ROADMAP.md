@@ -1,69 +1,46 @@
 # Development Roadmap
 
-## Milestone 0.1 — Studio Foundation
+## M1 — Foundation
+- [x] Screen manager, route history, and screen lifecycle hooks.
+- [x] Shared design tokens and runtime theme manager.
+- [x] Responsive ratio and safe-area helper.
+- [x] Bundled SIL OFL fonts and SVG icon set.
+- [x] Shared glass component foundations and Compatibility renderer shader.
+- [x] Settings schema migration and reader-store foundation.
+- [ ] Verify shader performance and actual layout in Godot 4.8 on the target device.
+- [ ] Commit the supplied background and reference images as binary assets.
 
-- [x] Godot project launch scene and application shell.
-- [x] Shared visual system and reusable panel/button helpers.
-- [x] Responsive compact sidebar and basic page transitions.
-- [x] Separate Fantasy Veil and community sample shelves.
-- [x] Story reading-preview screen and chapter navigation.
-- [x] Project setup flow.
-- [x] Local JSON project persistence.
-- [x] Editor outline and stage-preview foundation.
-- [x] Dialogue line creation and storage.
-- [x] Character-slot, background, effect, audio-cue, and variable data foundations.
-- [x] Local settings and reduced-motion/effect-quality controls.
-- [x] Product vision, architecture, and roadmap documentation.
+## M2 — Loading, Start, and Game Menu
+- [x] Loading route with staged preload progress and minimum display duration.
+- [x] Start screen shown after Loading on every launch.
+- [x] Exact Click to start action by touch, mouse, Enter, and Space.
+- [x] Illustrated menu composition, custom hexagonal glass controls, and exit confirmation.
+- [x] Read and Create bridge to preserve existing functionality.
+- [ ] Pixel-match after the supplied background artwork is committed and tested at 2.25:1 and 16:9.
 
-## Milestone 0.2 — Editor usability
+## M3 — Settings
+- [x] Light/Dark setting and instant theme signal.
+- [x] UI scale, text size, text speed, auto-advance, audio, quality, reduced motion, fullscreen, autosave, and data actions.
+- [x] Saved toast and confirmation dialogs.
+- [x] Master/Music/Sound audio bus layout.
+- [ ] Test actual bus volume, cached blur, live blur, and theme cross-fade in Godot.
 
-- Typed project/story schemas and versioned migrations.
-- Dedicated chapter and scene selection, scene reorder, duplicate, and delete.
-- Real character manager: image import, sprite/pose/expression states, positioning, layers, and reusable character profiles.
-- Background/map manager with crop, pan, layers, parallax options, and resolution budgeting.
-- Dialogue layout system: speaker styles, text placement, reveal speed, choices, and branching.
-- Timeline for dialogue, transitions, character motion, and VFX.
-- Undo/redo, dirty-state tracking, autosave intervals, recovery, and version snapshots.
-- Functional preview player with keyboard/touch controls.
+## M4 — Read flow
+- Dedicated library, story details, and reader scenes.
+- Per-story save slots, global Continue, history, typewriter, choices, branching, and original playable sample.
 
-## Milestone 0.3 — Art and presentation
+## M5 — Create flow
+- Create hub and new visual novel wizard.
+- Draft management and functional editor.
+- Shared character/background asset library with import and reuse.
 
-- Asset import and validation pipeline.
-- Free/original asset packs and documented licenses.
-- Texture and map quality settings, memory estimates, caching, and lazy loading.
-- More distinctive scene art, environment layers, and controlled particles.
-- Animation presets and transition editor.
-- Accessibility and typography controls.
+## M6 — Polish
+- Accessibility, landscape/touch QA, reduced-motion behavior, responsive ratios, performance, recovery, documentation, and final reference comparisons.
 
-## Milestone 0.4 — Reading experience
-
-- Full story reader with persistent progress and bookmarks.
-- Chapter/episode navigation and table of contents.
-- Responsive text and image presentation.
-- Search, tags, categories, creator attribution, and reading preferences.
-- Official Fantasy Veil editorial/curation workflow.
-
-## Milestone 0.5 — Export and creator workflow
-
-- Project validation and diagnostics.
-- Local playable preview and export formats.
-- Shareable project packages and backup/restore.
-- Templates, reusable assets, keyboard shortcuts, and touch-friendly editor interactions.
-
-## Milestone 0.6+ — Community and publishing
-
-- Evaluate a free/open-source backend and available free tiers.
-- Design data ownership, moderation, reporting, privacy, and abuse prevention before public launch.
-- Creator accounts and profiles.
-- Upload pipeline with file limits and validation.
-- Community library search, discovery, and reader feedback.
-- Publishing dashboard, revisions, and takedown/report flows.
-
-## Quality gates for every milestone
-
-- Open and run on the user's actual Godot version.
-- Test a low-end desktop configuration before increasing visual complexity.
-- Test mobile layout and interaction before calling mobile support complete.
-- Preserve the local project data schema or migrate it safely.
-- Do not add paid dependencies or assets without explicit approval.
-- Keep the UI replaceable so future visual references can change the look without rewriting core data systems.
+## Quality gates
+- Open in Godot 4.8 and resolve all parser/import errors.
+- Test at 2.25:1 wide phone, 16:9, and safe-area insets.
+- Verify Light and Dark themes and saved settings across relaunch.
+- Verify existing project JSON and settings remain readable.
+- Test touch targets, Android back, keyboard, and gamepad navigation.
+- Never claim a feature is tested until it has been run on the actual project.

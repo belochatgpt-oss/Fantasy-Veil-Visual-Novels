@@ -1,67 +1,56 @@
-# Architecture Notes
+# Architecture — Fantasy Veil: Visual Novels
 
-## Current structure
+## Runtime and stack
+- Godot 4.8, GDScript, 2D Control-driven interface.
+- Compatibility renderer for broad GPU support.
+- Main scene is a Control-based Screen Manager.
+- ThemeManager and AppSession are autoload singletons.
+- Local persistence uses JSON under user://.
 
-    project.godot
-    scenes/
-      main.tscn
-    scripts/
-      app.gd
-      ui/
-        design_system.gd
-      components/
-        ambient_backdrop.gd
-        portal_art.gd
-      data/
-        story_catalog.gd
-      services/
-        project_store.gd
-        settings_store.gd
-    docs/
-      PROJECT_VISION.md
-      ARCHITECTURE.md
-      ROADMAP.md
+## Navigation
+Each full-screen route has its own scene under scenes/ and a paired script under scripts/screens/.
+The Screen Manager owns:
+- named routes and current route data
+- navigation history
+- enter(data), exit(), and on_back() lifecycle calls
+- common fade, slide, and dissolve transition hooks
+- keyboard Escape, gamepad B, and operating-system back requests
 
-## Layers and responsibilities
+Current routes:
+- Loading -> Start -> Game Menu
+- Game Menu -> Settings
+- Game Menu -> legacy Read/Create bridge (preserves the existing studio until those modules are migrated)
 
-- **app.gd**: screen composition, navigation, and high-level interaction orchestration. Keep business logic and persistence in services.
-- **design_system.gd**: palette, labels, button states, panel styles, and common layout helpers. This should be the primary replacement point if the user later supplies a new UI reference.
-- **components/**: reusable visual elements such as the ambient backdrop and vector illustration. Keep drawing code lightweight and self-contained.
-- **data/**: sample catalog data and, later, typed story/project schemas and validation.
-- **services/**: local persistence today; repository/API adapters can be added later without tying UI directly to cloud services.
-- **docs/**: product intent and decisions, separate from the README as requested.
+## Shared UI
+- scripts/ui/design_tokens.gd is the canonical source for palette ramps, theme colors, font paths, motion values, radii, spacing, and typography sizes.
+- scripts/ui/theme_manager.gd applies Light/Dark, quality, reduced motion, and UI scaling at runtime.
+- scripts/ui/responsive_layout.gd contains ratio classification and safe-area calculations.
+- scripts/components contains shared glass controls, icon buttons, logo, compass, sky background, ornamental frame, dialogs, and notifications.
+- resources/shaders contains the sky grade and glass screen-texture shader.
 
-## Project data shape
-
-A local project is JSON-backed and versioned. Current fields include:
-- id, name, created_at, updated_at, version, summary.
-- chapters, each with an id, name, and scenes.
-- scenes with id, name, background, dialogue, characters, and effects.
-- project-level character, audio, variable, and asset collections.
-
-Future schema changes should use explicit migrations keyed by version. Do not discard a user's saved local project when adding new fields.
+## Font assets
+- Cinzel Variable — title/heading serif.
+- Cormorant Garamond Italic Variable — menu and quote serif.
+- Inter Variable — utility UI sans.
+All three are bundled with their SIL Open Font License text files. Missing fonts produce explicit errors rather than silently using Godot's default font.
 
 ## Persistence
+- Existing projects remain at user://projects/<id>.json. The existing ProjectStore remains in place and this milestone does not rewrite project files.
+- Settings remain at user://settings.json. SettingsStore now merges defaults and migrates to schema version 2 without dropping unknown keys.
+- ReaderStore adds user://reader_saves/<story-id>.json and user://reader_continue.json for per-story slots, history, and global Continue.
 
-- Project drafts: user://projects/<project-id>.json.
-- Studio settings: user://settings.json.
-- These are local to the device and are not synchronized to GitHub.
-- Any eventual cloud sync must be opt-in, conflict-aware, and designed around user ownership and backups.
+## Data boundaries
+- StoryCatalog continues to keep the official Fantasy Veil shelf separate from the community shelf.
+- The current Read and Create destinations use the legacy studio bridge. Dedicated screens and reader/editor runtime remain later milestones.
+- Online accounts, publishing, moderation, and cloud storage are not represented as working features by this local foundation.
 
-## Performance rules
+## Artwork and references
+- Required full-bleed artwork path: assets/backgrounds/fantasy_veil_sky.jpg (1920x1080).
+- Required original comparison references belong in docs/reference/.
+- The binary artwork/reference images are not yet present in the repository. The app reports a missing sky asset instead of substituting shapes or placeholder artwork.
 
-- Prefer Control/CanvasItem composition and avoid unnecessary 3D.
-- Keep the ambient background to a bounded number of simple vector draws.
-- Respect reduce-motion and quality settings.
-- Avoid loading full-resolution art until needed; future asset import must validate dimensions, formats, and memory cost.
-- Avoid rebuilding large editor documents on every keystroke.
-- Separate UI scale and readability from VFX quality.
-
-## Current limitations
-
-- Story catalogue is local demo data.
-- Reader excerpt content is illustrative.
-- Editor supports a basic local chapter/scene structure and simple dialogue insertion.
-- Character slots, background presets, effect presets, audio cues, and variables are data foundations, not finished production-grade tools.
-- No image import pipeline, layered maps, advanced dialogue layout, branching runtime, export pipeline, user accounts, online publishing, remote database, or moderation system yet.
-- CI/headless validation and actual low-end PC/mobile testing remain outstanding.
+## Performance and accessibility
+- Compatibility renderer is configured for desktop and mobile.
+- Reduce Motion disables ambient animation and screen transitions.
+- Quality modes are exposed for glass rendering. Live blur performance must be verified on the target device before High is recommended.
+- ResponsiveLayout accounts for landscape ratios and platform safe areas; actual device validation remains required.
