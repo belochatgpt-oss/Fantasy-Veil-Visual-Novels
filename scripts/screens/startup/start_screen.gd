@@ -13,7 +13,7 @@ func _ready() -> void:
     ThemeManager.motion_changed.connect(_motion_changed)
 
 func _build() -> void:
-    var sky := Control.new()
+    var sky := TextureRect.new()
     sky.set_script(load("res://scripts/components/sky_background.gd"))
     add_child(sky)
     var frame := Control.new()
