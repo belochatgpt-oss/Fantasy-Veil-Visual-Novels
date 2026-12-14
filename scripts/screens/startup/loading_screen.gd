@@ -155,7 +155,8 @@ func _toggle_quick_settings() -> void:
     _quick_panel.visible=not _quick_panel.visible
 func _toggle_fullscreen() -> void:
     var mode:=DisplayServer.window_get_mode()
-    DisplayServer.window_set_mode(Window.MODE_WINDOWED if mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+    var next_mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED if mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN
+    DisplayServer.window_set_mode(next_mode)
 func _preload_icons() -> void:
     for icon_name in Tokens.ICON_NAMES:
         var icon_path := "res://assets/icons/" + str(icon_name) + ".svg"
