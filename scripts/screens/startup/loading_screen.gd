@@ -3,6 +3,7 @@ const SettingsStore=preload("res://scripts/services/settings_store.gd")
 const ProjectStore=preload("res://scripts/services/project_store.gd")
 const Catalog=preload("res://scripts/data/story_catalog.gd")
 const ReaderStore=preload("res://scripts/services/reader_store.gd")
+const Tokens=preload("res://scripts/ui/design_tokens.gd")
 var _percent: Label
 var _progress: ProgressBar
 var _quick_panel: PanelContainer
@@ -129,6 +130,14 @@ func _toggle_quick_settings() -> void:
 func _toggle_fullscreen() -> void:
     var mode:=DisplayServer.window_get_mode()
     DisplayServer.window_set_mode(Window.MODE_WINDOWED if mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+func _preload_icons() -> void:
+    for icon_name in Tokens.ICON_NAMES:
+        var icon_path := "res://assets/icons/" + str(icon_name) + ".svg"
+        if ResourceLoader.exists(icon_path):
+            load(icon_path)
+        else:
+            push_error("Required icon is missing: " + icon_path)
+
 func _load_steps() -> void:
     var started:=Time.get_ticks_msec()
     var tasks:Array[Callable]=[
@@ -138,7 +147,8 @@ func _load_steps() -> void:
         func(): ProjectStore.load_projects(),
         func(): Catalog.stories("official"),
         func(): Catalog.stories("community"),
-        func(): ReaderStore.get_continue()
+        func(): ReaderStore.get_continue(),
+        func(): _preload_icons()
     ]
     for i in range(tasks.size()):
         tasks[i].call()
