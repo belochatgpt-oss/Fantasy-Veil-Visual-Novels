@@ -6,7 +6,7 @@ const ReaderStore=preload("res://scripts/services/reader_store.gd")
 const Tokens=preload("res://scripts/ui/design_tokens.gd")
 const ResponsiveLayout=preload("res://scripts/ui/responsive_layout.gd")
 var _percent: Label
-var _progress: ProgressBar
+var _progress: Control
 var _quick_panel: PanelContainer
 func _ready() -> void:
     var sky:=Control.new()
@@ -103,10 +103,9 @@ func _ready() -> void:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",12)
     group.add_child(row)
-    _progress=ProgressBar.new()
-    _progress.min_value=0
-    _progress.max_value=100
-    _progress.show_percentage=false
+    _progress=Control.new()
+    _progress.set_script(load("res://scripts/components/ornate_progress_bar.gd"))
+    _progress.custom_minimum_size.y=20.0
     _progress.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     row.add_child(_progress)
     _percent=Label.new()
@@ -160,7 +159,7 @@ func _load_steps() -> void:
     for i in range(tasks.size()):
         tasks[i].call()
         var progress:=float(i+1)/float(tasks.size())
-        _progress.value=progress*100.0
+        _progress.call("set_progress",progress*100.0)
         _percent.text=str(int(round(progress*100.0)))+"%"
         await get_tree().process_frame
     var elapsed:=float(Time.get_ticks_msec()-started)/1000.0
