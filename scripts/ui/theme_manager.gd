@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _apply_runtime_output_settings() -> void:
     if DisplayServer.get_name() != "headless":
-        var mode := Window.MODE_FULLSCREEN if bool(settings.get("fullscreen", false)) else Window.MODE_WINDOWED
+        var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if bool(settings.get("fullscreen", false)) else DisplayServer.WINDOW_MODE_WINDOWED
         DisplayServer.window_set_mode(mode)
     _set_audio_bus_volume("Master", float(settings.get("audio_master", 100.0)))
     _set_audio_bus_volume("Music", float(settings.get("audio_music", 80.0)))
