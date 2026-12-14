@@ -23,6 +23,7 @@ func _ready() -> void:
     logo.set_script(load("res://scripts/components/veil_logo.gd"))
     logo.position=Vector2(58,34)
     logo.size=Vector2(450,110)
+    logo.set("subtitle_text","V I S U A L   N O V E L")
     safe_layer.add_child(logo)
     var gear:=_icon_button("gear","Quick settings")
     gear.anchor_left=0.89
@@ -75,17 +76,36 @@ func _ready() -> void:
     reduce.button_pressed=ThemeManager.reduce_motion
     reduce.toggled.connect(func(v: bool): ThemeManager.set_reduce_motion(v))
     quick.add_child(reduce)
-    var quote:=Label.new()
-    quote.text="Somewhere beyond the clouds...\n— our story awaits."
-    quote.add_theme_font_override("font",ThemeManager.font("menu"))
-    quote.add_theme_font_size_override("font_size",25)
-    quote.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
+    var quote:=VBoxContainer.new()
     quote.anchor_left=0.035
-    quote.anchor_right=0.31
+    quote.anchor_right=0.32
     quote.anchor_top=0.80
     quote.anchor_bottom=0.93
-    quote.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    quote.add_theme_constant_override("separation",0)
     safe_layer.add_child(quote)
+    var quote_first_row:=HBoxContainer.new()
+    quote_first_row.add_theme_constant_override("separation",6)
+    quote.add_child(quote_first_row)
+    var quote_first:=Label.new()
+    quote_first.text="Somewhere beyond the clouds..."
+    quote_first.add_theme_font_override("font",ThemeManager.font("menu"))
+    quote_first.add_theme_font_size_override("font_size",25)
+    quote_first.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
+    quote_first_row.add_child(quote_first)
+    var quote_sparkle:=TextureRect.new()
+    quote_sparkle.texture=load("res://assets/icons/sparkle.svg") as Texture2D
+    quote_sparkle.custom_minimum_size=Vector2(14,14)
+    quote_sparkle.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    quote_sparkle.expand_mode=TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+    quote_sparkle.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    quote_sparkle.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    quote_first_row.add_child(quote_sparkle)
+    var quote_second:=Label.new()
+    quote_second.text="— our story awaits."
+    quote_second.add_theme_font_override("font",ThemeManager.font("menu"))
+    quote_second.add_theme_font_size_override("font_size",25)
+    quote_second.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
+    quote.add_child(quote_second)
     var group:=VBoxContainer.new()
     group.anchor_left=0.65
     group.anchor_right=0.95
