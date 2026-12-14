@@ -376,7 +376,8 @@ func _apply_setting(key: String, value: Variant) -> void:
         "reduce_motion": ThemeManager.set_reduce_motion(bool(value),false)
         "ui_scale": ThemeManager.set_ui_scale(str(value),false)
         "fullscreen":
-            DisplayServer.window_set_mode(Window.MODE_FULLSCREEN if bool(value) else Window.MODE_WINDOWED)
+            var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_FULLSCREEN if bool(value) else DisplayServer.WINDOW_MODE_WINDOWED
+            DisplayServer.window_set_mode(mode)
         "audio_master": _set_bus("Master",float(value))
         "audio_music": _set_bus("Music",float(value))
         "audio_sfx": _set_bus("Sound",float(value))
