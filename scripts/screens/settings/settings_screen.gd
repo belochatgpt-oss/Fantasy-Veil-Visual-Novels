@@ -10,6 +10,7 @@ var _active_category := "Appearance"
 var _content: VBoxContainer
 var _toast_layer: Control
 var _dialog: Control
+var _pending_toast_message := ""
 
 func _ready() -> void:
     _settings = SettingsStore.load_settings()
@@ -33,8 +34,6 @@ func _rebuild_for_theme() -> void:
     if not pending_toast.is_empty():
         _pending_toast_message = ""
         call_deferred("_show_toast", pending_toast)
-
-var _pending_toast_message := ""
 
 func _build() -> void:
     var backdrop := ColorRect.new()
@@ -217,18 +216,14 @@ func _category_description() -> String:
     return ""
 
 func _card(title: String, description: String = "") -> VBoxContainer:
-    var card := PanelContainer.new()
-    card.add_theme_stylebox_override("panel",_panel_style(ThemeManager.color("dashboard_panel_raised") if ThemeManager.theme_name=="Dark" else ThemeManager.color("glass_fill_strong"),0.80))
+    var card := Control.new()
+    card.set_script(load("res://scripts/components/glass_panel.gd"))
+    card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _content.add_child(card)
-    var margin := MarginContainer.new()
-    margin.add_theme_constant_override("margin_left",18)
-    margin.add_theme_constant_override("margin_right",18)
-    margin.add_theme_constant_override("margin_top",15)
-    margin.add_theme_constant_override("margin_bottom",15)
-    card.add_child(margin)
-    var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation",10)
-    margin.add_child(box)
+    var box := card.get("content") as VBoxContainer
+    if box == null:
+        push_error("Glass panel did not create its content container.")
+        return VBoxContainer.new()
     _label(box,title,14,true)
     if not description.is_empty():
         var desc := _label(box,description,11,false)
