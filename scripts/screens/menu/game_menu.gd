@@ -49,8 +49,8 @@ func _ready() -> void:
         chip.text="Continue"
         chip.anchor_left=0.10
         chip.anchor_right=0.30
-        chip.anchor_top=0.515
-        chip.anchor_bottom=0.57
+        chip.anchor_top=0.335
+        chip.anchor_bottom=0.385
         add_child(chip)
         chip.pressed.connect(func(): navigate("legacy",{"page":"reader","continue_record":ReaderStore.get_continue()},"fade"))
     read.grab_focus()
@@ -65,7 +65,7 @@ func _ask_exit() -> void:
     _dialog=Control.new()
     _dialog.set_script(load("res://scripts/components/glass_dialog.gd"))
     add_child(_dialog)
-    _dialog.call_deferred("set_copy","Leave Fantasy Veil?","Are you sure you want to leave?","Stay","Exit")
+    _dialog.call_deferred("set_copy","Leave Fantasy Veil?","","Stay","Exit")
     _dialog.connect("confirmed",func(): get_tree().quit())
     _dialog.connect("cancelled",func(): _dialog=null)
 func on_back() -> bool:
