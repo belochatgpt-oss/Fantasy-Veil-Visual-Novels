@@ -31,6 +31,16 @@ func _rebuild_for_theme() -> void:
     _toast_layer = null
     _dialog = null
     _build()
+    if not ThemeManager.reduce_motion:
+        var tint := ColorRect.new()
+        tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        tint.color = ThemeManager.color("dashboard_bg")
+        tint.modulate.a = 0.28
+        tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        add_child(tint)
+        var tween := create_tween()
+        tween.tween_property(tint,"modulate:a",0.0,ThemeManager.transition_duration()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+        tween.tween_callback(tint.queue_free)
     if not pending_toast.is_empty():
         _pending_toast_message = ""
         call_deferred("_show_toast", pending_toast)
