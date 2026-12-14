@@ -114,7 +114,7 @@ func _ready() -> void:
     group.add_theme_constant_override("separation",7)
     safe_layer.add_child(group)
     var loading:=Label.new()
-    loading.text="L O A D I N G . . ."
+    loading.text="LOADING..."
     loading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     loading.add_theme_font_override("font",ThemeManager.font("title"))
     loading.add_theme_font_size_override("font_size",12)
