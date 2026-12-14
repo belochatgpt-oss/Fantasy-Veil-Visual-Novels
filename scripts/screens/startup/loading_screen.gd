@@ -9,7 +9,7 @@ var _percent: Label
 var _progress: Control
 var _quick_panel: PanelContainer
 func _ready() -> void:
-    var sky:=Control.new()
+    var sky:=TextureRect.new()
     sky.set_script(load("res://scripts/components/sky_background.gd"))
     add_child(sky)
     var frame:=Control.new()
