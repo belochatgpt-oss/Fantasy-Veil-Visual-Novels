@@ -11,7 +11,28 @@ var _dialog: Control
 
 func _ready() -> void:
     _settings = SettingsStore.load_settings()
+    ThemeManager.theme_changed.connect(_on_theme_changed)
     _build()
+
+func _on_theme_changed(_theme_name: String) -> void:
+    call_deferred("_rebuild_for_theme")
+
+func _rebuild_for_theme() -> void:
+    if not is_inside_tree():
+        return
+    var pending_toast := _pending_toast_message
+    for child in get_children():
+        remove_child(child)
+        child.queue_free()
+    _content = null
+    _toast_layer = null
+    _dialog = null
+    _build()
+    if not pending_toast.is_empty():
+        _pending_toast_message = ""
+        call_deferred("_show_toast", pending_toast)
+
+var _pending_toast_message := ""
 
 func _build() -> void:
     var backdrop := ColorRect.new()
@@ -38,14 +59,24 @@ func _build() -> void:
     rail_box.add_child(back)
     for category in ["Appearance","Reading","Audio","Display","Data"]:
         var button := Button.new()
-        button.text = _category_icon(category)
         button.tooltip_text = category
         button.custom_minimum_size = Vector2(48,48)
+        button.focus_mode = Control.FOCUS_ALL
         button.pressed.connect(func() -> void: _select_category(category))
-        button.add_theme_font_size_override("font_size",20)
         button.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
         button.add_theme_stylebox_override("normal",_panel_style(ThemeManager.color("dashboard_panel_raised") if _active_category==category else ThemeManager.color("dashboard_panel"),0.8))
         button.add_theme_stylebox_override("hover",_panel_style(ThemeManager.color("dashboard_panel_hover"),0.9))
+        var icon := TextureRect.new()
+        icon.texture = load(_category_icon(category)) as Texture2D
+        icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        icon.offset_left = 12
+        icon.offset_top = 12
+        icon.offset_right = -12
+        icon.offset_bottom = -12
+        icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+        icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        button.add_child(icon)
         rail_box.add_child(button)
     var main := VBoxContainer.new()
     main.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -253,7 +284,7 @@ func _toggle_row(parent: Control, title: String, key: String, default_value: boo
     )
     row.add_child(toggle)
 
-func _slider_row(parent: Control, title: String, key: String, min_value: float, max_value: float, step: float, default_value: float, suffix: String = "") -> void:
+func _slider_row(parent: Control, title: String, key: String, min_value: float, max_value: float, step: float, default_value: float, suffix: String = "") -> HSlider:
     var label := _label(parent,title,12,true)
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation",10)
@@ -274,6 +305,7 @@ func _slider_row(parent: Control, title: String, key: String, min_value: float, 
         _apply_setting(key,value)
         _save()
     )
+    return slider
 
 func _build_appearance() -> void:
     var card := _card("THEME","Switch between the bright sky palette and a softly darkened dusk treatment.")
@@ -285,9 +317,12 @@ func _build_appearance() -> void:
 
 func _build_reading() -> void:
     var card := _card("TEXT DISPLAY","Preview changes immediately in the sample below.")
-    _slider_row(card,"Text size","reader_text_size",12,28,1,18," px")
+    var size_slider := _slider_row(card,"Text size","reader_text_size",12,28,1,18," px")
     var preview := _label(card,"The clouds opened like a page, and a quiet light crossed the horizon.",int(_settings.get("reader_text_size",18)),false)
     preview.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+    size_slider.value_changed.connect(func(value: float) -> void:
+        preview.add_theme_font_size_override("font_size",int(round(value)))
+    )
     _slider_row(card,"Text speed","text_speed",5,80,5,35," cps")
     _slider_row(card,"Auto-advance delay","auto_advance_delay",1,12,0.5,3," s")
     var note := _card("READING BEHAVIOR","Skip is intended for lines already marked as read. Reader runtime will consume these values.")
@@ -362,6 +397,7 @@ func _save() -> void:
     _show_toast("Saved")
 
 func _show_toast(message: String) -> void:
+    _pending_toast_message = message
     var toast := PanelContainer.new()
     toast.add_theme_stylebox_override("panel",_panel_style(ThemeManager.color("dashboard_panel"),0.96))
     toast.anchor_left=0.78
@@ -382,10 +418,17 @@ func _show_toast(message: String) -> void:
         tween.tween_property(toast,"modulate:a",1.0,0.16)
         tween.tween_interval(1.3)
         tween.tween_property(toast,"modulate:a",0.0,0.2)
-        tween.tween_callback(toast.queue_free)
+        tween.tween_callback(func() -> void:
+            toast.queue_free()
+            if _pending_toast_message == message:
+                _pending_toast_message = ""
+        )
     else:
         await get_tree().create_timer(1.5).timeout
-        toast.queue_free()
+        if is_instance_valid(toast):
+            toast.queue_free()
+        if _pending_toast_message == message:
+            _pending_toast_message = ""
 
 func _confirm(title: String, body: String, action_text: String, action: Callable) -> void:
     if _dialog!=null and is_instance_valid(_dialog):
