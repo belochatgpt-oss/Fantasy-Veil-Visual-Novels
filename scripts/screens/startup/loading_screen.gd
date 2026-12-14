@@ -4,6 +4,7 @@ const ProjectStore=preload("res://scripts/services/project_store.gd")
 const Catalog=preload("res://scripts/data/story_catalog.gd")
 const ReaderStore=preload("res://scripts/services/reader_store.gd")
 const Tokens=preload("res://scripts/ui/design_tokens.gd")
+const ResponsiveLayout=preload("res://scripts/ui/responsive_layout.gd")
 var _percent: Label
 var _progress: ProgressBar
 var _quick_panel: PanelContainer
@@ -14,17 +15,21 @@ func _ready() -> void:
     var frame:=Control.new()
     frame.set_script(load("res://scripts/components/ornate_frame.gd"))
     add_child(frame)
+    var safe_layer:=Control.new()
+    safe_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(safe_layer)
+    ResponsiveLayout.apply_safe_area(safe_layer,float(Tokens.LAYOUT["safe_margin"]))
     var logo:=Control.new()
     logo.set_script(load("res://scripts/components/veil_logo.gd"))
     logo.position=Vector2(58,34)
     logo.size=Vector2(450,110)
-    add_child(logo)
+    safe_layer.add_child(logo)
     var gear:=_icon_button("gear","Quick settings")
     gear.anchor_left=0.89
     gear.anchor_right=0.925
     gear.anchor_top=0.045
     gear.anchor_bottom=0.115
-    add_child(gear)
+    safe_layer.add_child(gear)
     gear.pressed.connect(_toggle_quick_settings)
     var divider:=ColorRect.new()
     divider.anchor_left=0.936
@@ -32,13 +37,13 @@ func _ready() -> void:
     divider.anchor_top=0.048
     divider.anchor_bottom=0.112
     divider.color=ThemeManager.color("accent_bright")
-    add_child(divider)
+    safe_layer.add_child(divider)
     var fullscreen:=_icon_button("fullscreen","Toggle fullscreen")
     fullscreen.anchor_left=0.945
     fullscreen.anchor_right=0.98
     fullscreen.anchor_top=0.045
     fullscreen.anchor_bottom=0.115
-    add_child(fullscreen)
+    safe_layer.add_child(fullscreen)
     fullscreen.pressed.connect(_toggle_fullscreen)
     _quick_panel=PanelContainer.new()
     _quick_panel.visible=false
@@ -52,7 +57,7 @@ func _ready() -> void:
     panel_style.set_border_width_all(1)
     panel_style.set_corner_radius_all(18)
     _quick_panel.add_theme_stylebox_override("panel",panel_style)
-    add_child(_quick_panel)
+    safe_layer.add_child(_quick_panel)
     var quick:=VBoxContainer.new()
     quick.add_theme_constant_override("separation",8)
     _quick_panel.add_child(quick)
@@ -75,17 +80,19 @@ func _ready() -> void:
     quote.add_theme_font_override("font",ThemeManager.font("menu"))
     quote.add_theme_font_size_override("font_size",25)
     quote.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
-    quote.position=Vector2(70,760)
-    quote.size=Vector2(430,95)
+    quote.anchor_left=0.035
+    quote.anchor_right=0.31
+    quote.anchor_top=0.80
+    quote.anchor_bottom=0.93
     quote.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-    add_child(quote)
+    safe_layer.add_child(quote)
     var group:=VBoxContainer.new()
     group.anchor_left=0.65
     group.anchor_right=0.95
     group.anchor_top=0.80
     group.anchor_bottom=0.97
     group.add_theme_constant_override("separation",7)
-    add_child(group)
+    safe_layer.add_child(group)
     var loading:=Label.new()
     loading.text="L O A D I N G . . ."
     loading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
