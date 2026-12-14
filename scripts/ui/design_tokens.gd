@@ -32,6 +32,24 @@ const ANCHORS := {
     "near_black":"#17191D","glass_violet":"#7C74AB","glass_edge":"#656291","loading_fill":"#DACABC","loading_track":"#787BAE"
 }
 const MOTION := {"press":0.12,"hover":0.15,"page":0.25,"theme":0.20,"loading_minimum":2.5}
+const LAYOUT := {
+    "safe_margin":24.0,
+    "settings_rail_width":76.0,
+    "settings_category_width":200.0,
+    "settings_gap":16.0,
+    "wide_phone_aspect":2.25,
+    "reference_aspect":16.0 / 9.0,
+    "progress_height":20.0,
+    "progress_left_inset":13.0,
+    "progress_right_inset":15.0
+}
+const STROKES := {
+    "progress_track":1.4,
+    "progress_fill":2.2,
+    "progress_arrow":1.1,
+    "progress_star":1.25,
+    "progress_star_detail":0.8
+}
 const RADII := {"panel":20,"card":16,"field":12,"button":999,"dialog":22}
 const SPACING := {"xs":4,"sm":8,"md":12,"lg":18,"xl":24,"xxl":32}
 const FONT_SIZES := {"caption":11,"body":14,"body_large":16,"subheading":20,"heading":28,"display":42}

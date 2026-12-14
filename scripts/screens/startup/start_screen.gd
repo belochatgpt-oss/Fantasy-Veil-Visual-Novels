@@ -1,5 +1,8 @@
 extends "res://scripts/screens/screen_base.gd"
 
+const ResponsiveLayout = preload("res://scripts/ui/responsive_layout.gd")
+const Tokens = preload("res://scripts/ui/design_tokens.gd")
+
 var _prompt: Label
 var _started := false
 var _pulse: Tween
@@ -10,17 +13,21 @@ func _ready() -> void:
     ThemeManager.motion_changed.connect(_motion_changed)
 
 func _build() -> void:
-    var sky := Control.new()
+    var sky := TextureRect.new()
     sky.set_script(load("res://scripts/components/sky_background.gd"))
     add_child(sky)
     var frame := Control.new()
     frame.set_script(load("res://scripts/components/ornate_frame.gd"))
     add_child(frame)
+    var safe_layer := Control.new()
+    safe_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(safe_layer)
+    ResponsiveLayout.apply_safe_area(safe_layer,float(Tokens.LAYOUT["safe_margin"]))
     var logo := Control.new()
     logo.set_script(load("res://scripts/components/veil_logo.gd"))
     logo.position=Vector2(56,32)
     logo.size=Vector2(450,110)
-    add_child(logo)
+    safe_layer.add_child(logo)
     _prompt=Label.new()
     _prompt.text="Click to start"
     _prompt.add_theme_font_override("font",ThemeManager.font("menu"))
@@ -32,7 +39,7 @@ func _build() -> void:
     _prompt.anchor_right=0.65
     _prompt.anchor_top=0.76
     _prompt.anchor_bottom=0.91
-    add_child(_prompt)
+    safe_layer.add_child(_prompt)
     var click := Button.new()
     click.flat=true
     click.focus_mode=Control.FOCUS_ALL
@@ -40,7 +47,7 @@ func _build() -> void:
     click.tooltip_text="Click to start"
     click.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     click.pressed.connect(_begin)
-    add_child(click)
+    safe_layer.add_child(click)
     click.grab_focus()
     ThemeManager.theme_changed.connect(_theme_changed)
 

@@ -3,27 +3,34 @@ const SettingsStore=preload("res://scripts/services/settings_store.gd")
 const ProjectStore=preload("res://scripts/services/project_store.gd")
 const Catalog=preload("res://scripts/data/story_catalog.gd")
 const ReaderStore=preload("res://scripts/services/reader_store.gd")
+const Tokens=preload("res://scripts/ui/design_tokens.gd")
+const ResponsiveLayout=preload("res://scripts/ui/responsive_layout.gd")
 var _percent: Label
-var _progress: ProgressBar
+var _progress: Control
 var _quick_panel: PanelContainer
 func _ready() -> void:
-    var sky:=Control.new()
+    var sky:=TextureRect.new()
     sky.set_script(load("res://scripts/components/sky_background.gd"))
     add_child(sky)
     var frame:=Control.new()
     frame.set_script(load("res://scripts/components/ornate_frame.gd"))
     add_child(frame)
+    var safe_layer:=Control.new()
+    safe_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(safe_layer)
+    ResponsiveLayout.apply_safe_area(safe_layer,float(Tokens.LAYOUT["safe_margin"]))
     var logo:=Control.new()
     logo.set_script(load("res://scripts/components/veil_logo.gd"))
     logo.position=Vector2(58,34)
     logo.size=Vector2(450,110)
-    add_child(logo)
+    logo.set("subtitle_text","V I S U A L   N O V E L")
+    safe_layer.add_child(logo)
     var gear:=_icon_button("gear","Quick settings")
     gear.anchor_left=0.89
     gear.anchor_right=0.925
     gear.anchor_top=0.045
     gear.anchor_bottom=0.115
-    add_child(gear)
+    safe_layer.add_child(gear)
     gear.pressed.connect(_toggle_quick_settings)
     var divider:=ColorRect.new()
     divider.anchor_left=0.936
@@ -31,13 +38,13 @@ func _ready() -> void:
     divider.anchor_top=0.048
     divider.anchor_bottom=0.112
     divider.color=ThemeManager.color("accent_bright")
-    add_child(divider)
+    safe_layer.add_child(divider)
     var fullscreen:=_icon_button("fullscreen","Toggle fullscreen")
     fullscreen.anchor_left=0.945
     fullscreen.anchor_right=0.98
     fullscreen.anchor_top=0.045
     fullscreen.anchor_bottom=0.115
-    add_child(fullscreen)
+    safe_layer.add_child(fullscreen)
     fullscreen.pressed.connect(_toggle_fullscreen)
     _quick_panel=PanelContainer.new()
     _quick_panel.visible=false
@@ -51,7 +58,7 @@ func _ready() -> void:
     panel_style.set_border_width_all(1)
     panel_style.set_corner_radius_all(18)
     _quick_panel.add_theme_stylebox_override("panel",panel_style)
-    add_child(_quick_panel)
+    safe_layer.add_child(_quick_panel)
     var quick:=VBoxContainer.new()
     quick.add_theme_constant_override("separation",8)
     _quick_panel.add_child(quick)
@@ -69,24 +76,45 @@ func _ready() -> void:
     reduce.button_pressed=ThemeManager.reduce_motion
     reduce.toggled.connect(func(v: bool): ThemeManager.set_reduce_motion(v))
     quick.add_child(reduce)
-    var quote:=Label.new()
-    quote.text="Somewhere beyond the clouds...\n— our story awaits."
-    quote.add_theme_font_override("font",ThemeManager.font("menu"))
-    quote.add_theme_font_size_override("font_size",25)
-    quote.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
-    quote.position=Vector2(70,760)
-    quote.size=Vector2(430,95)
-    quote.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-    add_child(quote)
+    var quote:=VBoxContainer.new()
+    quote.anchor_left=0.035
+    quote.anchor_right=0.32
+    quote.anchor_top=0.80
+    quote.anchor_bottom=0.93
+    quote.add_theme_constant_override("separation",0)
+    safe_layer.add_child(quote)
+    var quote_first_row:=HBoxContainer.new()
+    quote_first_row.add_theme_constant_override("separation",6)
+    quote.add_child(quote_first_row)
+    var quote_first:=Label.new()
+    quote_first.text="Somewhere beyond the clouds..."
+    quote_first.add_theme_font_override("font",ThemeManager.font("menu"))
+    quote_first.add_theme_font_size_override("font_size",25)
+    quote_first.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
+    quote_first_row.add_child(quote_first)
+    var quote_sparkle:=TextureRect.new()
+    quote_sparkle.texture=load("res://assets/icons/sparkle.svg") as Texture2D
+    quote_sparkle.custom_minimum_size=Vector2(14,14)
+    quote_sparkle.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+    quote_sparkle.expand_mode=TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+    quote_sparkle.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    quote_sparkle.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    quote_first_row.add_child(quote_sparkle)
+    var quote_second:=Label.new()
+    quote_second.text="— our story awaits."
+    quote_second.add_theme_font_override("font",ThemeManager.font("menu"))
+    quote_second.add_theme_font_size_override("font_size",25)
+    quote_second.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
+    quote.add_child(quote_second)
     var group:=VBoxContainer.new()
     group.anchor_left=0.65
     group.anchor_right=0.95
     group.anchor_top=0.80
     group.anchor_bottom=0.97
     group.add_theme_constant_override("separation",7)
-    add_child(group)
+    safe_layer.add_child(group)
     var loading:=Label.new()
-    loading.text="L O A D I N G . . ."
+    loading.text="LOADING..."
     loading.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     loading.add_theme_font_override("font",ThemeManager.font("title"))
     loading.add_theme_font_size_override("font_size",12)
@@ -95,10 +123,9 @@ func _ready() -> void:
     var row:=HBoxContainer.new()
     row.add_theme_constant_override("separation",12)
     group.add_child(row)
-    _progress=ProgressBar.new()
-    _progress.min_value=0
-    _progress.max_value=100
-    _progress.show_percentage=false
+    _progress=Control.new()
+    _progress.set_script(load("res://scripts/components/ornate_progress_bar.gd"))
+    _progress.custom_minimum_size.y=20.0
     _progress.size_flags_horizontal=Control.SIZE_EXPAND_FILL
     row.add_child(_progress)
     _percent=Label.new()
@@ -129,6 +156,14 @@ func _toggle_quick_settings() -> void:
 func _toggle_fullscreen() -> void:
     var mode:=DisplayServer.window_get_mode()
     DisplayServer.window_set_mode(Window.MODE_WINDOWED if mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+func _preload_icons() -> void:
+    for icon_name in Tokens.ICON_NAMES:
+        var icon_path := "res://assets/icons/" + str(icon_name) + ".svg"
+        if ResourceLoader.exists(icon_path):
+            load(icon_path)
+        else:
+            push_error("Required icon is missing: " + icon_path)
+
 func _load_steps() -> void:
     var started:=Time.get_ticks_msec()
     var tasks:Array[Callable]=[
@@ -138,12 +173,13 @@ func _load_steps() -> void:
         func(): ProjectStore.load_projects(),
         func(): Catalog.stories("official"),
         func(): Catalog.stories("community"),
-        func(): ReaderStore.get_continue()
+        func(): ReaderStore.get_continue(),
+        func(): _preload_icons()
     ]
     for i in range(tasks.size()):
         tasks[i].call()
         var progress:=float(i+1)/float(tasks.size())
-        _progress.value=progress*100.0
+        _progress.call("set_progress",progress*100.0)
         _percent.text=str(int(round(progress*100.0)))+"%"
         await get_tree().process_frame
     var elapsed:=float(Time.get_ticks_msec()-started)/1000.0

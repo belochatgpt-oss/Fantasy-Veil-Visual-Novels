@@ -1,5 +1,6 @@
 extends Control
 @export var large:=false
+@export var subtitle_text: String = "V I S U A L   N O V E L S"
 func _ready() -> void:
     mouse_filter=Control.MOUSE_FILTER_IGNORE
     var row:=HBoxContainer.new()
@@ -23,7 +24,7 @@ func _ready() -> void:
     title.add_theme_color_override("font_color",ThemeManager.color("text_primary"))
     col.add_child(title)
     var sub:=Label.new()
-    sub.text="V I S U A L   N O V E L S"
+    sub.text=subtitle_text
     sub.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     sub.add_theme_font_override("font",ThemeManager.font("title"))
     sub.add_theme_font_size_override("font_size",13 if large else 10)
