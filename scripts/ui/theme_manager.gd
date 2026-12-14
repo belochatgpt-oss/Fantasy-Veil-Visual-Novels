@@ -19,6 +19,23 @@ func _ready() -> void:
     ui_scale = str(settings.get("ui_scale","Comfortable"))
     preload_fonts()
     _apply_ui_scale()
+    _apply_runtime_output_settings()
+
+func _apply_runtime_output_settings() -> void:
+    if DisplayServer.get_name() != "headless":
+        var mode := Window.MODE_FULLSCREEN if bool(settings.get("fullscreen", false)) else Window.MODE_WINDOWED
+        DisplayServer.window_set_mode(mode)
+    _set_audio_bus_volume("Master", float(settings.get("audio_master", 100.0)))
+    _set_audio_bus_volume("Music", float(settings.get("audio_music", 80.0)))
+    _set_audio_bus_volume("Sound", float(settings.get("audio_sfx", 90.0)))
+
+func _set_audio_bus_volume(bus_name: String, value: float) -> void:
+    var index := AudioServer.get_bus_index(bus_name)
+    if index < 0:
+        return
+    var normalized := clampf(value / 100.0, 0.0, 1.0)
+    AudioServer.set_bus_volume_db(index, linear_to_db(maxf(normalized, 0.0001)))
+
 func preload_fonts() -> void:
     _fonts.clear()
     for role in Tokens.FONT_PATHS:
@@ -89,6 +106,7 @@ func apply_all(values: Dictionary, persist: bool = true) -> void:
     reduce_motion=bool(settings.get("reduce_motion",false))
     ui_scale=str(settings.get("ui_scale","Comfortable"))
     _apply_ui_scale()
+    _apply_runtime_output_settings()
     if persist: SettingsStore.save_settings(settings)
     if old_theme!=theme_name: theme_changed.emit(theme_name)
     if old_quality!=quality: quality_changed.emit(quality)
