@@ -2,6 +2,8 @@ extends "res://scripts/screens/screen_base.gd"
 
 const SettingsStore = preload("res://scripts/services/settings_store.gd")
 const ReaderStore = preload("res://scripts/services/reader_store.gd")
+const ResponsiveLayout = preload("res://scripts/ui/responsive_layout.gd")
+const Tokens = preload("res://scripts/ui/design_tokens.gd")
 
 var _settings: Dictionary = {}
 var _active_category := "Appearance"
@@ -41,14 +43,11 @@ func _build() -> void:
     add_child(backdrop)
     var root := HBoxContainer.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    root.offset_left = 24
-    root.offset_top = 22
-    root.offset_right = -24
-    root.offset_bottom = -22
-    root.add_theme_constant_override("separation",16)
+    root.add_theme_constant_override("separation",int(Tokens.LAYOUT["settings_gap"]))
     add_child(root)
+    ResponsiveLayout.apply_safe_area(root,float(Tokens.LAYOUT["safe_margin"]))
     var rail := PanelContainer.new()
-    rail.custom_minimum_size.x=76
+    rail.custom_minimum_size.x=float(Tokens.LAYOUT["settings_rail_width"])
     rail.add_theme_stylebox_override("panel",_panel_style(ThemeManager.color("dashboard_panel"),0.96))
     root.add_child(rail)
     var rail_box := VBoxContainer.new()
@@ -104,7 +103,7 @@ func _build() -> void:
     body_row.add_theme_constant_override("separation",14)
     main.add_child(body_row)
     var category_panel := PanelContainer.new()
-    category_panel.custom_minimum_size.x=200
+    category_panel.custom_minimum_size.x=float(Tokens.LAYOUT["settings_category_width"])
     category_panel.add_theme_stylebox_override("panel",_panel_style(ThemeManager.color("dashboard_panel"),0.9))
     body_row.add_child(category_panel)
     var category_box := VBoxContainer.new()
