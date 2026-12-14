@@ -54,3 +54,28 @@
 - Fade and slide transitions exist; dissolve remains outstanding.
 - The Loading progress is staged by resource groups rather than byte-weighted asynchronous loading.
 - Read and Create still use the legacy bridge. Dedicated Read and Create/Editor milestones have not started.
+
+
+## 2026-12-14 — Startup control and Settings corrections
+
+### Added or corrected
+- Loading progress now uses a reusable ornate star-ended progress control with the supplied track/fill palette tokens.
+- Loading quote now places the sparkle immediately after the first line.
+- Loading uses the reference wording `LOADING...` and the Loading logo subtitle is `VISUAL NOVEL`; the Game Menu keeps `VISUAL NOVELS`.
+- Loading, Start, and Game Menu instantiate the sky script on a `TextureRect`, matching the script's native base type.
+- Settings' icon rail uses the actual SVG textures, its reading-size preview responds live, and Light/Dark switching refreshes the screen.
+- Persisted fullscreen and audio levels are applied during ThemeManager startup and reset.
+- Shared safe-area handling is applied to startup/menu and Settings layouts.
+- Sky artwork uses aspect-cover to avoid distortion on wide phone layouts.
+- Architecture and asset notes now state the source image's measured dimensions and outstanding binary files.
+
+### Validation
+- GitHub Actions run #17 (Godot 4.8) passed after the latest code changes:
+  - Import project and parse scripts: success.
+  - Main-scene smoke test: success.
+- CI does not replace actual device testing. Touch behavior, 2.25:1/16:9 visual composition, screen safe areas, live blur performance, and pixel-level comparison remain unverified on the target device.
+
+### Outstanding
+- The sky artwork and five original reference images still need to be uploaded as binary assets in the repository.
+- Balanced glass blur still needs `assets/backgrounds/fantasy_veil_sky_blur.jpg`.
+- Dissolve transition, dedicated Read and Create scenes, and the M4–M6 feature set remain outstanding.
